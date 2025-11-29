@@ -1,10 +1,13 @@
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.impl.Log4jLogEvent;
+import org.apache.logging.log4j.core.layout.ByteBufferDestination;
 import org.apache.logging.log4j.message.Message;
 import org.apache.logging.log4j.message.SimpleMessage;
 import org.junit.jupiter.api.Test;
 import nz.ac.massey.cs251.VelocityLayout;
+
+import java.nio.ByteBuffer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -66,6 +69,30 @@ class VelocityLayoutTest {
         assertFalse(newFormatted.contains("Old Template"));
     }
 
+    /**
+     * 测试：模板语法错误时，toSerializable 应返回空字符串或处理异常
+     */
+    @Test
+    void toSerializable_WithInvalidTemplate_ShouldHandleError() {
+        // 非法模板（未闭合的变量）
+        VelocityLayout invalidLayout = new VelocityLayout("[$p] $m $");
+        LogEvent event = createTestLogEvent("Invalid Template Test", Level.ERROR);
+
+        String result = invalidLayout.toSerializable(event);
+        // 断言结果不为 null（Velocity 会忽略错误或返回部分内容）
+        assertNotNull(result);
+    }
+
+    /**
+     * 测试：getHeader 和 getFooter 方法返回空数组
+     */
+    @Test
+    void getHeaderAndFooter_ShouldReturnEmptyArrays() {
+        VelocityLayout layout = new VelocityLayout("test");
+        assertArrayEquals(new byte[0], layout.getHeader());
+        assertArrayEquals(new byte[0], layout.getFooter());
+    }
+
     // ------------------------------ 工具方法 ------------------------------
     private LogEvent createTestLogEvent(String message, Level level) {
         // 1. 创建完整的 Message 实例（SimpleMessage 已实现所有抽象方法）
@@ -80,4 +107,5 @@ class VelocityLayoutTest {
                 .setTimeMillis(System.currentTimeMillis())
                 .build();
     }
+
 }

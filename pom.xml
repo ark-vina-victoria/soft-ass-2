@@ -89,13 +89,11 @@
                             <outputDirectory>${project.build.directory}/site/jacoco</outputDirectory>
                             <formats>
                                 <format>HTML</format> <!-- 便于查看的 HTML 报告 -->
-                                <format>PDF</format>  <!-- 提交所需的 PDF 报告 -->
                             </formats>
                         </configuration>
                     </execution>
                 </executions>
             </plugin>
-
             <!-- 2. 测试插件：支持 JUnit 5 并关联 JaCoCo 覆盖率 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
